@@ -27,6 +27,7 @@ services:
         condition: service_healthy
     networks:
       - syntaxcore-network
+      - freellmapi-network
 
   web:
     image: nginx:alpine
@@ -85,6 +86,11 @@ services:
 networks:
   syntaxcore-network:
     driver: bridge
+  # Owned by the separate FreeLLMAPI stack (see its docker compose project).
+  # Joining it lets the app reach http://freellmapi:3001 without port publishing.
+  freellmapi-network:
+    external: true
+    name: freellmapi_default
 
 volumes:
   syntaxcore-dbdata:
