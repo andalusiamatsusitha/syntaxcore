@@ -12,3 +12,5 @@
 !/public/uploads/news/.gitkeep
 .phpunit.result.cache
 *.tmp
+# Backup dumps are production-sensitive and must never be committed
+database/backups/*.sql
