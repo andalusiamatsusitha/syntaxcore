@@ -13,6 +13,8 @@ $router->get('/v1/status', function () {
     ];
 });
 
-// AI test surface backed by the self-hosted FreeLLMAPI router.
+// AI surface backed by the self-hosted FreeLLMAPI router.
 $router->get('/v1/ai/health', [AiController::class, 'health']);
 $router->post('/v1/ai/chat', [AiController::class, 'chat']);
+// Multi-turn endpoint used by the chat UI.
+$router->post('/v1/ai/conversation', [AiController::class, 'conversation']);

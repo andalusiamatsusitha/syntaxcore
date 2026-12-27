@@ -76,6 +76,68 @@ class AiController extends Controller
     }
 
     /**
+     * POST /api/v1/ai/conversation
+     *
+     * Multi-turn counterpart to /chat, used by the chat UI. Accepts
+     * `messages` (array of {role, content}), plus optional `system` and `model`.
+     */
+    public function conversation(Request $request, LlmService $llm): Response
+    {
+        $messages = $request->input('messages');
+
+        if (!is_array($messages) || $messages === []) {
+            return $this->json([
+                'status' => 'error',
+                'message' => 'Field messages wajib berupa array dengan minimal satu pesan.',
+            ], 422);
+        }
+
+        $hasUserMessage = false;
+        foreach ($messages as $message) {
+            if (!is_array($message)) {
+                continue;
+            }
+
+            $role = strtolower(trim((string) ($message['role'] ?? '')));
+            $content = is_string($message['content'] ?? null) ? trim((string) $message['content']) : '';
+
+            if ($role === 'user' && $content !== '') {
+                $hasUserMessage = true;
+                break;
+            }
+        }
+
+        if (!$hasUserMessage) {
+            return $this->json([
+                'status' => 'error',
+                'message' => 'Percakapan harus berisi minimal satu pesan dari pengguna.',
+            ], 422);
+        }
+
+        $system = $request->input('system');
+        $model = $request->input('model');
+
+        try {
+            $data = $llm->conversation(
+                $messages,
+                is_string($system) ? $system : null,
+                is_string($model) ? $model : null
+            );
+        } catch (RuntimeException $e) {
+            return $this->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], $this->upstreamStatus($e));
+        }
+
+        return $this->json([
+            'status' => 'success',
+            'message' => 'Jawaban AI berhasil dibuat.',
+            'data' => $data,
+        ]);
+    }
+
+    /**
      * Map a router failure onto a meaningful HTTP status.
      */
     protected function upstreamStatus(RuntimeException $e): int

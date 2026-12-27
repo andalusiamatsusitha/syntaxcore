@@ -1,0 +1,33 @@
+# FreeLLMAPI - self-hosted router that puts one OpenAI/Anthropic-compatible
+# endpoint in front of your own free-tier provider keys.
+#
+# Start:     docker compose -f docker-compose.freellmapi.yml up -d
+# Dashboard: http://127.0.0.1:3001  (add provider keys on the Keys page)
+# API key:   generate a freellmapi-... key in the dashboard, then use it as a
+#            normal bearer token against http://127.0.0.1:3001/v1
+# Logs:      docker compose -f docker-compose.freellmapi.yml logs -f
+# Stop:      docker compose -f docker-compose.freellmapi.yml down
+#
+# From inside the SyntaxCore `app` container the router is reachable at
+# http://host.docker.internal:3001 (Docker Desktop provides this host alias).
+name: syntaxcore-freellmapi
+
+services:
+  freellmapi:
+    image: ghcr.io/tashfeenahmed/freellmapi:latest
+    container_name: syntaxcore-freellmapi
+    restart: unless-stopped
+    env_file:
+      - docker/freellmapi/.env
+    environment:
+      PORT: "3001"
+    ports:
+      # localhost-only by design; the router is a single-user proxy
+      - "127.0.0.1:${FREELLMAPI_PORT:-3001}:3001"
+    volumes:
+      # SQLite DB with encrypted provider keys - keep this volume across upgrades
+      - freellmapi-data:/app/server/data
+
+volumes:
+  freellmapi-data:
+    driver: local

@@ -1,5 +1,6 @@
 <?php
 
+use App\Controllers\Web\AiChatController;
 use App\Controllers\Web\CmsPublicController;
 use App\Controllers\Web\HomeController;
 use Core\Routing\Router;
@@ -17,6 +18,9 @@ $router->get('/health', function () {
         'timestamp' => date('c'),
     ];
 });
+
+// AI Chat UI (standalone; must stay above the catch-all page resolver)
+$router->get('/ai', [AiChatController::class, 'index']);
 
 // CMS Public Engine Routes
 $router->get('/berita', [CmsPublicController::class, 'newsIndex']);

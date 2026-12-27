@@ -60,10 +60,10 @@ services:
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD}"]
-      interval: 3s
+      interval: 5s
       timeout: 5s
-      retries: 15
-      start_period: 10s
+      retries: 30
+      start_period: 30s
     networks:
       - syntaxcore-network
 

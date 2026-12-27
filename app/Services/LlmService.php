@@ -7,6 +7,12 @@ use RuntimeException;
 
 class LlmService
 {
+    /**
+     * Maximum number of messages forwarded to the router. Older turns are
+     * dropped so a long chat cannot grow into an unbounded prompt.
+     */
+    protected const MAX_HISTORY = 24;
+
     protected string $baseUrl;
     protected string $apiKey;
     protected string $model;
@@ -35,29 +41,36 @@ class LlmService
             throw new RuntimeException('Prompt tidak boleh kosong.');
         }
 
-        $messages = [];
-        if ($system !== null && trim($system) !== '') {
-            $messages[] = ['role' => 'system', 'content' => trim($system)];
-        }
-        $messages[] = ['role' => 'user', 'content' => $prompt];
+        return $this->conversation([['role' => 'user', 'content' => $prompt]], $system, $model);
+    }
 
-        $payload = $this->request('POST', '/v1/chat/completions', [
-            'model' => ($model !== null && trim($model) !== '') ? trim($model) : $this->model,
-            'messages' => $messages,
+    /**
+     * Send a full multi-turn conversation and return the normalized answer.
+     *
+     * @param array<int, array{role?: mixed, content?: mixed}> $messages
+     *
+     * @throws RuntimeException
+     */
+    public function conversation(array $messages, ?string $system = null, ?string $model = null): array
+    {
+        $history = $this->normalizeMessages($messages);
+
+        if ($history === []) {
+            throw new RuntimeException('Percakapan tidak memiliki pesan yang bisa dikirim.');
+        }
+
+        $payload = [];
+        if ($system !== null && trim($system) !== '') {
+            $payload[] = ['role' => 'system', 'content' => trim($system)];
+        }
+        $payload = array_merge($payload, $history);
+
+        $response = $this->request('POST', '/v1/chat/completions', [
+            'model' => $this->resolveModel($model),
+            'messages' => $payload,
         ]);
 
-        $content = $payload['choices'][0]['message']['content'] ?? null;
-        if (!is_string($content)) {
-            throw new RuntimeException('FreeLLMAPI tidak mengembalikan konten jawaban.');
-        }
-
-        return [
-            'content' => $content,
-            'model' => (string) ($payload['model'] ?? ''),
-            'routed_via' => $payload['_routed_via'] ?? null,
-            'usage' => $payload['usage'] ?? null,
-            'execution_id' => $payload['execution_id'] ?? null,
-        ];
+        return $this->normalizeAnswer($response);
     }
 
     /**
@@ -79,6 +92,79 @@ class LlmService
             'total_models' => count($models),
             'available_models' => count($available),
             'models' => array_map(static fn ($model) => (string) ($model['id'] ?? ''), $available),
+        ];
+    }
+
+    protected function resolveModel(?string $model): string
+    {
+        return ($model !== null && trim($model) !== '') ? trim($model) : $this->model;
+    }
+
+    /**
+     * Keep only well-formed user/assistant/system turns, then trim to the tail.
+     */
+    protected function normalizeMessages(array $messages): array
+    {
+        $clean = [];
+
+        foreach ($messages as $message) {
+            if (!is_array($message)) {
+                continue;
+            }
+
+            $role = strtolower(trim((string) ($message['role'] ?? '')));
+            if (!in_array($role, ['user', 'assistant', 'system'], true)) {
+                continue;
+            }
+
+            $content = $message['content'] ?? null;
+
+            // Accept the content-parts form as well as a plain string.
+            if (is_array($content)) {
+                $parts = [];
+                foreach ($content as $part) {
+                    if (is_array($part) && isset($part['text']) && is_string($part['text'])) {
+                        $parts[] = $part['text'];
+                    }
+                }
+                $content = implode("\n", $parts);
+            }
+
+            if (!is_string($content)) {
+                continue;
+            }
+
+            $content = trim($content);
+            if ($content === '') {
+                continue;
+            }
+
+            $clean[] = ['role' => $role, 'content' => $content];
+        }
+
+        return count($clean) > static::MAX_HISTORY
+            ? array_slice($clean, -static::MAX_HISTORY)
+            : $clean;
+    }
+
+    /**
+     * Pull the answer out of an OpenAI-compatible completion payload.
+     *
+     * @throws RuntimeException
+     */
+    protected function normalizeAnswer(array $payload): array
+    {
+        $content = $payload['choices'][0]['message']['content'] ?? null;
+        if (!is_string($content)) {
+            throw new RuntimeException('FreeLLMAPI tidak mengembalikan konten jawaban.');
+        }
+
+        return [
+            'content' => $content,
+            'model' => (string) ($payload['model'] ?? ''),
+            'routed_via' => $payload['_routed_via'] ?? null,
+            'usage' => $payload['usage'] ?? null,
+            'execution_id' => $payload['execution_id'] ?? null,
         ];
     }
 
