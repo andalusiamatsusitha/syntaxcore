@@ -52,6 +52,7 @@
 }
 
 .dsm-topbar-left,
+.dsm-topbar-left,
 .dsm-topbar-right {
     display: flex;
     align-items: center;
@@ -92,12 +93,12 @@
     top: 16px;
     left: 16px;
     bottom: 16px;
-    width: 110px;
+    width: 124px;
     display: flex;
     flex-direction: column;
     flex-wrap: wrap;
     align-content: flex-start;
-    gap: 6px;
+    gap: 8px;
     z-index: 5;
     overflow: visible;
 }
@@ -107,13 +108,13 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    width: 104px;
-    padding: 8px 4px 6px;
-    border-radius: 4px;
+    width: 116px;
+    padding: 8px 6px 7px;
+    border-radius: 6px;
     color: var(--dsm-text);
     text-decoration: none;
     cursor: pointer;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
     transition: background-color 0.12s ease;
     user-select: none;
 }
@@ -124,19 +125,12 @@
     outline: none;
 }
 
-.dsm-icon i {
-    font-size: 32px;
-    margin-bottom: 6px;
-    color: #ffffff;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
-}
-
 .dsm-icon .dsm-icon-tile {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 48px;
     border-radius: 10px;
     background: linear-gradient(135deg, rgba(0, 120, 212, 0.95), rgba(16, 110, 190, 0.95));
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -144,19 +138,25 @@
 }
 
 .dsm-icon .dsm-icon-tile i {
-    font-size: 26px;
+    font-size: 22px;
     color: #ffffff;
     margin-bottom: 0;
     filter: none;
 }
 
-.dsm-icon span {
-    font-size: 11px;
-    line-height: 1.2;
-    text-align: center;
+.dsm-icon > span:not(.dsm-icon-tile) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 96px;
+    word-break: break-word;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: center;
+    width: 100%;
+    max-width: 104px;
+    min-height: 27px;
 }
 
 .dsm-icon:active {
@@ -637,14 +637,20 @@
     border-radius: 8px !important;
     background: var(--dsm-panel) !important;
     box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
-    overflow: hidden;
+    /* No overflow:hidden — the resize handles extend a few px outside the
+       box and would be clipped. Round the header/body corners instead. */
+    display: flex;
+    flex-direction: column;
 }
 
 .wd-window-header {
     background: var(--dsm-bg-elevated) !important;
     border-bottom: 1px solid var(--dsm-border) !important;
+    border-top-left-radius: 8px !important;
+    border-top-right-radius: 8px !important;
     color: var(--dsm-text) !important;
     cursor: move;
+    flex: 0 0 34px;
     height: 34px;
     padding: 0 10px !important;
     display: flex;
@@ -672,9 +678,18 @@
     filter: invert(0.7);
 }
 
+/* The CMS/user modules set `h-100` on the body; inside the flex column
+   window that equals the full window height and pushes the status footer
+   below the clipped edge. Let flex size the body instead. */
 .wd-window-body {
     background: #f5f5f5 !important;
     color: #1e1e1e !important;
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: auto;
+    border-bottom-left-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
 }
 
 .wd-window-body .text-dark {
@@ -683,6 +698,229 @@
 
 .wd-window-body .text-muted,
 .wd-window-body .text-secondary {
+    color: #6b7280 !important;
+}
+
+/* Keep Bootstrap dropdowns/tooltips opened from inside windows above the
+   next sibling window. */
+.wd-window .dropdown-menu {
+    z-index: 2000;
+}
+
+/* ===========================================================================
+   Form drawer panels inside window bodies
+   =========================================================================== */
+/* The CMS/user modules use a "drawer" pattern: a hidden div that slides
+   down inside the window body. In DSM theme the body is light (#f5f5f5),
+   so the drawer should be a slightly darker light gray to look inset. */
+.wd-window-body .bg-light-subtle {
+    background: #eef2f6 !important;
+    border-bottom: 1px solid #d7dee6 !important;
+}
+
+.wd-window-body form .form-label {
+    color: #334155 !important;
+    font-size: 12px;
+}
+
+.wd-window-body form .form-control-sm,
+.wd-window-body form .form-select-sm {
+    font-size: 13px;
+}
+
+.wd-window-body .bg-light-subtle .form-label,
+.wd-window-body .bg-light-subtle .form-check-label {
+    color: #334155 !important;
+    font-size: 12px;
+}
+
+.wd-window-body .bg-light-subtle .form-control,
+.wd-window-body .bg-light-subtle .form-select,
+.wd-window-body .bg-light-subtle .form-control-sm,
+.wd-window-body .bg-light-subtle .form-select-sm {
+    background: #ffffff !important;
+    border-color: #d7dee6 !important;
+    color: #1e1e1e !important;
+    font-size: 13px;
+}
+
+.wd-window-body .bg-light-subtle .form-control:focus,
+.wd-window-body .bg-light-subtle .form-select:focus {
+    border-color: var(--dsm-blue) !important;
+    box-shadow: 0 0 0 0.15rem rgba(0, 120, 212, 0.25) !important;
+}
+
+.wd-window-body .bg-light-subtle .btn-close {
+    filter: invert(0.4);
+}
+
+/* TinyMCE inside window body */
+.wd-window-body .tox-tinymce {
+    border-radius: 4px !important;
+    border: 1px solid #d7dee6 !important;
+}
+
+.wd-window-body .tox-editor-container {
+    background: #ffffff !important;
+}
+
+/* Alerts inside window body */
+.wd-window-body .alert {
+    border-radius: 4px;
+    border: none;
+    padding: 8px 12px;
+    font-size: 13px;
+    margin: 4px 8px;
+}
+
+.wd-window-body .alert-success {
+    background: rgba(16, 124, 16, 0.12);
+    color: var(--dsm-green);
+}
+
+.wd-window-body .alert-danger {
+    background: rgba(209, 52, 56, 0.12);
+    color: var(--dsm-red);
+}
+
+.wd-window-body .alert-warning {
+    background: rgba(255, 140, 0, 0.12);
+    color: var(--dsm-amber);
+}
+
+.wd-window-body .alert-info {
+    background: rgba(0, 120, 212, 0.12);
+    color: var(--dsm-blue);
+}
+
+.wd-window-body .alert .btn-close {
+    filter: invert(0.4);
+    padding: 0.25rem;
+}
+
+/* Status bar at bottom of window body */
+.wd-window-body .py-1.px-3.bg-light {
+    background: #eef2f6 !important;
+    border-top: 1px solid #d7dee6 !important;
+    color: #6b7280 !important;
+    font-size: 11px;
+}
+
+/* Toolbar at top of window body */
+.wd-window-body .py-2.px-3.bg-light {
+    background: #eef2f6 !important;
+    border-bottom: 1px solid #d7dee6 !important;
+}
+
+.wd-window-body .py-2.px-3.bg-light .form-select-sm,
+.wd-window-body .py-2.px-3.bg-light .form-control-sm {
+    background: #ffffff !important;
+    border-color: #d7dee6 !important;
+    color: #1e1e1e !important;
+}
+
+.wd-window-body .py-2.px-3.bg-light .badge.bg-primary-subtle {
+    background: rgba(0, 120, 212, 0.12) !important;
+    color: var(--dsm-blue) !important;
+}
+
+.wd-window-body .py-2.px-3.bg-light .btn-sm.btn-primary {
+    background: var(--dsm-blue) !important;
+    border-color: var(--dsm-blue) !important;
+}
+
+.wd-window-body .py-2.px-3.bg-light .btn-sm.btn-outline-secondary {
+    color: #334155 !important;
+    border-color: #d7dee6 !important;
+}
+
+.wd-window-body .py-2.px-3.bg-light .btn-sm.btn-outline-secondary:hover {
+    background: #eef2f6 !important;
+    color: #1e1e1e !important;
+}
+
+/* Table styling inside window body */
+.wd-window-body .table > thead.table-light th {
+    background: #e9eef4 !important;
+    color: #334155 !important;
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.wd-window-body .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background: #f5f5f5 !important;
+}
+
+.wd-window-body .table-striped > tbody > tr:nth-of-type(even) > * {
+    background: #ffffff !important;
+}
+
+.wd-window-body .table-hover > tbody > tr:hover > * {
+    background: #e6f2fb !important;
+}
+
+.wd-window-body .table > tbody > tr > td {
+    color: #1e1e1e !important;
+    font-size: 13px;
+}
+
+/* Action buttons in table rows */
+.wd-window-body .btn-sm.btn-link {
+    color: var(--dsm-blue) !important;
+    font-size: 12px;
+}
+
+.wd-window-body .btn-sm.btn-link:hover {
+    color: var(--dsm-blue-dark) !important;
+}
+
+.wd-window-body .btn-sm.btn-danger {
+    background: var(--dsm-red) !important;
+    border-color: var(--dsm-red) !important;
+}
+
+.wd-window-body .btn-sm.btn-danger:hover {
+    background: var(--dsm-red) !important;
+    filter: brightness(1.1);
+}
+
+/* List group items inside window body */
+.wd-window-body .list-group-item {
+    background: #ffffff !important;
+    color: #1e1e1e !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-top: 1px solid #d7dee6 !important;
+    padding: 10px 12px !important;
+}
+
+.wd-window-body .list-group-item:hover {
+    background: #e6f2fb !important;
+}
+
+.wd-window-body .list-group-item .text-muted {
+    color: #6b7280 !important;
+}
+
+/* Badge styling */
+.wd-window-body .badge.bg-primary-subtle {
+    background: rgba(0, 120, 212, 0.12) !important;
+    color: var(--dsm-blue) !important;
+}
+
+.wd-window-body .badge.bg-success-subtle {
+    background: rgba(16, 124, 16, 0.12) !important;
+    color: var(--dsm-green) !important;
+}
+
+.wd-window-body .badge.bg-warning-subtle {
+    background: rgba(255, 140, 0, 0.12) !important;
+    color: var(--dsm-amber) !important;
+}
+
+.wd-window-body .badge.bg-secondary-subtle {
+    background: rgba(107, 114, 128, 0.12) !important;
     color: #6b7280 !important;
 }
 

@@ -134,7 +134,21 @@
             return;
         }
 
+        // Fit the window to its content instead of the generic 440x250 default.
+        // core.js sets inline min-width/min-height, so those must be lowered too.
         var children = Array.isArray(folder.children) ? folder.children : [];
+        var rowHeight = 38;
+        var contentHeight = Math.max(120, children.length * rowHeight + 24);
+        var headerHeight = 34;
+        var targetHeight = Math.min(contentHeight + headerHeight + 16, 520);
+        winEl.style.minWidth = '280px';
+        winEl.style.minHeight = '120px';
+        winEl.style.width = '300px';
+        winEl.style.height = targetHeight + 'px';
+        winEl.dataset.prevWidth = '300px';
+        winEl.dataset.prevHeight = targetHeight + 'px';
+
+        body.className = 'wd-window-body p-2';
         body.innerHTML = '<div class="dsm-folder-list">' + children.map(function (child) {
             var icon = child.icon || 'fa-solid fa-window-maximize';
             var badge = child.badge ? '<span class="dsm-start-badge">' + escapeHtml(child.badge) + '</span>' : '';
