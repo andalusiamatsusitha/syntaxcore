@@ -1,47 +1,160 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= csrf_token() ?>">
-    <title>Admin Dashboard - SyntaxCore</title>
+    <title>DSM Synology — Control Panel</title>
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="/assets/vendor/bootstrap/css/bootstrap.min.css">
     <!-- Font Awesome Free 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
     <!-- App CSS -->
     <link rel="stylesheet" href="/assets/css/app.css">
+    <!-- Window Core CSS (drag, resize, snap, taskbar) -->
     <link rel="stylesheet" href="/assets/css/window.css">
+    <!-- DSM Desktop Theme (loaded last so it overrides WindowCore chrome) -->
+    <link rel="stylesheet" href="/assets/css/dsm.css">
+    <!-- DSM Desktop Icons -->
+    <link rel="stylesheet" href="/assets/css/dsm-icons.css">
     <!-- TinyMCE 8 Rich Text Editor -->
     <script src="https://cdn.tiny.cloud/1/7i4wuhyrvzfrtssnvz3vrqtu58t05qxf4u8qaybgpfiek3yz/tinymce/8/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
 </head>
 
-<body style="height: 100vh; overflow: hidden;">
-    <!-- Logged in user: <?= htmlspecialchars($user?->name ?? 'Admin') ?> -->
-    
-    <!-- Div yang menampung semua konten dinamis (header, body/workspace, dan footer) -->
-    <div id="wd-content" class="h-100 w-100">
-        <!-- Konten akan dirender secara dinamis oleh JavaScript WindowCore -->
-        <noscript>
-            <div class="p-4 text-center">
-                <h3>JavaScript Diperlukan</h3>
-                <p>Silakan aktifkan JavaScript di browser Anda untuk membuka dashboard.</p>
-            </div>
-        </noscript>
-    </div>    
+<body class="dsm-body">
+    <!-- DSM Desktop Workspace -->
+    <div id="wd-content" class="dsm-content">
 
-    <!-- Hidden CSRF token element -->
+        <!-- DSM Top Bar -->
+        <header class="dsm-topbar">
+            <div class="dsm-topbar-left">
+                <button type="button" class="dsm-start-btn" id="dsm-start-btn" aria-label="Buka Start Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <span class="dsm-brand">
+                    <i class="fa-solid fa-cube"></i>
+                    <span>SyntaxCore DSM</span>
+                </span>
+            </div>
+            <div class="dsm-topbar-center">
+                <div class="dsm-clock" id="wd-header-clock">Mon, 12:00 PM</div>
+            </div>
+            <div class="dsm-topbar-right">
+                <div class="position-relative me-1" id="wd-notif-wrapper">
+                    <button type="button" class="dsm-icon-btn" id="wd-header-bell" aria-label="Notifikasi">
+                        <i class="fa-regular fa-bell"></i>
+                        <span id="wd-header-notif-badge" class="dsm-notif-badge d-none">0</span>
+                    </button>
+                    <div id="wd-header-notif-tray" class="dsm-notif-tray d-none">
+                        <div class="dsm-notif-head">
+                            <span><i class="fa-solid fa-bell me-1 text-primary"></i> Notifikasi</span>
+                            <button type="button" class="btn btn-link text-secondary p-0 small" id="btn-mark-all-read">Tandai dibaca</button>
+                        </div>
+                        <div id="wd-notif-list" class="list-group list-group-flush overflow-auto" style="max-height: 280px; font-size: 12px;"></div>
+                    </div>
+                </div>
+                <span class="dsm-user-info" id="wd-header-user-info">
+                    <span class="text-white fw-medium"><?= htmlspecialchars($user?->name ?? 'Administrator') ?></span>
+                    <span class="text-white-50 ms-1">(<span id="wd-header-role"><?= htmlspecialchars($roleName ?? 'Administrator') ?></span>)</span>
+                </span>
+                <button type="button" class="dsm-icon-btn" id="wd-header-logout" aria-label="Logout" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main DSM Workspace -->
+        <main id="wd-workspace" class="dsm-workspace">
+            <div id="wd-workspace-backdrop" class="dsm-backdrop"></div>
+            <div id="wd-workspace-dimmer" class="dsm-dimmer d-none"></div>
+
+            <!-- DSM Desktop Icon Grid (built from the user's menu tree by dsm.js) -->
+            <div id="dsm-desktop-icons" class="dsm-desktop-grid" aria-label="Ikon Desktop"></div>
+
+            <div id="wd-snap-preview" class="dsm-snap-preview d-none"></div>
+            <div id="wd-drag-drop-overlay" class="dsm-drag-overlay d-none d-flex flex-column align-items-center justify-content-center">
+                <div class="dsm-card p-4 text-center border-0 shadow-lg bg-dark text-white border border-primary border-2 border-dashed" style="max-width: 380px;">
+                    <i class="fa-solid fa-cloud-arrow-up display-4 text-primary mb-3"></i>
+                    <h5 class="fw-bold mb-1">Lepaskan Gambar di Sini</h5>
+                    <p class="text-white-50 small mb-0">Gambar akan otomatis diunggah dan dijadikan wallpaper desktop.</p>
+                </div>
+            </div>
+            <input type="file" id="wd-wallpaper-direct-upload" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" class="d-none">
+
+            <!-- DSM Desktop Context Menu -->
+            <div id="wd-desktop-context-menu" class="dsm-context-menu d-none">
+                <div class="dsm-ctx-item" id="wd-ctx-open-wallpaper"><i class="fa-regular fa-image text-primary" style="width:16px"></i><span>Ganti Background Desktop...</span></div>
+                <div class="dsm-ctx-item" id="wd-ctx-direct-upload"><i class="fa-solid fa-arrow-up-from-bracket text-info" style="width:16px"></i><span>Unggah Gambar Langsung...</span></div>
+                <div class="dsm-ctx-divider"></div>
+                <div class="dsm-ctx-item" id="wd-ctx-refresh"><i class="fa-solid fa-arrows-rotate text-secondary" style="width:16px"></i><span>Segarkan Desktop</span></div>
+                <div class="dsm-ctx-divider"></div>
+                <div class="dsm-ctx-item danger" id="wd-ctx-reset-wallpaper"><i class="fa-regular fa-trash-can text-danger" style="width:16px"></i><span>Hapus Background (Reset)</span></div>
+            </div>
+
+            <div id="wd-toast-container" class="dsm-toast-container"></div>
+        </main>
+
+        <!-- DSM Taskbar -->
+        <footer class="dsm-taskbar">
+            <div class="dsm-taskbar-left">
+                <button type="button" class="dsm-taskbar-icon" id="dsm-start-tray" aria-label="Start Menu" title="Menu Utama">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+            <div class="dsm-taskbar-center" id="wd-active-content">
+                <div class="dsm-taskbar-placeholder small text-muted">Tidak ada aplikasi berjalan</div>
+            </div>
+            <div class="dsm-taskbar-right">
+                <button type="button" class="dsm-taskbar-icon" id="wd-btn-wallpaper-footer" title="Ubah Background Desktop"><i class="fa-regular fa-image"></i></button>
+                <span class="dsm-taskbar-clock" id="wd-taskbar-clock">12:00 PM</span>
+                <span class="dsm-taskbar-user" id="wd-taskbar-user"><?= htmlspecialchars($user?->name ?? 'Administrator') ?></span>
+                <button type="button" class="dsm-taskbar-icon dsm-taskbar-logout" id="wd-header-logout-footer" aria-label="Logout" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- DSM Main Menu (Start Menu) -->
+    <div id="dsm-start-menu" class="dsm-start-menu d-none">
+        <div class="dsm-start-head">
+            <input type="text" id="dsm-start-search" class="dsm-start-search" placeholder="Cari aplikasi... (Enter untuk buka)">
+        </div>
+        <div class="dsm-start-body">
+            <div class="dsm-start-col">
+                <div class="dsm-start-section-label">Terbuka</div>
+                <div id="dsm-start-pinned"></div>
+            </div>
+            <div class="dsm-start-col">
+                <div class="dsm-start-section-label">Aplikasi</div>
+                <div id="dsm-start-apps"></div>
+            </div>
+            <div class="dsm-start-col">
+                <div class="dsm-start-section-label">Sistem</div>
+                <a class="dsm-start-item" href="/" target="_blank" rel="noopener">
+                    <i class="fa-solid fa-globe"></i><span>Lihat Website</span>
+                </a>
+                <button type="button" class="dsm-start-item" data-action="open_wallpaper">
+                    <i class="fa-regular fa-image"></i><span>Latar Belakang</span>
+                </button>
+                <button type="button" class="dsm-start-item danger" data-action="logout">
+                    <i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div style="display: none;"><?= csrf_field() ?></div>
 
-    <!-- Bootstrap JS Bundle -->
+    <!-- Bootstrap JS Bundle (tabs, collapse, accordion used by window content) -->
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <!-- Window Core JS -->
+    <!-- Window Core JS (drag, resize, snap, taskbar manager) -->
     <script src="/assets/js/window/core.js"></script>
+    <!-- DSM UI (start menu, desktop icons, wallpaper picker) -->
+    <script src="/assets/js/dsm.js"></script>
     <!-- SyntaxCore App JS -->
     <script src="/assets/js/app.js"></script>
 
-    <!-- Inisialisasi Window Client -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             window.adminApp = new Core("init", {
@@ -54,5 +167,4 @@
         });
     </script>
 </body>
-
 </html>

@@ -1,0 +1,91 @@
+/**
+ * SyntaxCore DSM Synology Icons
+ *
+ * Ikon desktop grid dengan label di bawahnya, klik membuka jendela.
+ * Berlaku untuk daftar ikon desktop di header atas dan juga sebagai fallback ikon.
+ */
+
+.dsm-icon .icon-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--dsm-blue, #0078d4), #1890ff);
+    color: #fff;
+    font-size: 18px;
+    margin: 0 auto 4px;
+}
+
+/* DSM logo mark for start menu */
+.dsm-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--dsm-text, #f5f5f5);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+}
+
+.dsm-logo i {
+    color: var(--dsm-blue, #0078d4);
+    font-size: 18px;
+}
+
+/* Small badge used in start menu */
+.dsm-start-badge {
+    margin-left: auto;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--dsm-text, #f5f5f5);
+    border-radius: 8px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.dsm-start-item .dsm-start-badge {
+    background: rgba(0, 120, 212, 0.25);
+    color: var(--dsm-blue, #0078d4);
+}
+
+/* Icon card for wallpaper picker etc. */
+.dsm-icon-card {
+    cursor: pointer;
+    border: 1px solid var(--dsm-border, #3a3a3a);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+    background: var(--dsm-panel, #2d2d2d);
+    color: var(--dsm-text, #f5f5f5);
+}
+
+.dsm-icon-card:hover {
+    border-color: var(--dsm-blue, #0078d4);
+    transform: translateY(-2px);
+}
+
+.dsm-icon-card.active {
+    border-color: var(--dsm-blue, #0078d4);
+    box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.35);
+}
+
+.dsm-icon-card .dsm-icon-card-thumb {
+    background: #1a1a1a;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dsm-text-muted, #b0b0b0);
+    font-size: 28px;
+}
+
+.dsm-icon-card .dsm-icon-card-label {
+    padding: 6px 8px;
+    font-size: 11px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

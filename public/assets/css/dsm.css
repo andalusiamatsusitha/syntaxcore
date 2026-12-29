@@ -1,0 +1,745 @@
+/**
+ * SyntaxCore DSM Synology Theme
+ *
+ * Warna bernuansa "Synology DSM": abu gelap #1e1e1e, biru DSM #0078d4,
+ * abu-abu muda #f5f5f5, teks putih. Typography sans-serif.
+ */
+
+:root {
+    --dsm-blue: #0078d4;
+    --dsm-blue-dark: #005a9e;
+    --dsm-blue-hover: #106ebe;
+    --dsm-bg: #1e1e1e;
+    --dsm-bg-elevated: #252525;
+    --dsm-panel: #2d2d2d;
+    --dsm-border: #3a3a3a;
+    --dsm-text: #f5f5f5;
+    --dsm-text-muted: #b0b0b0;
+    --dsm-green: #107c10;
+    --dsm-red: #d13438;
+    --dsm-amber: #ff8c00;
+}
+
+.dsm-body {
+    background-color: var(--dsm-bg);
+    color: var(--dsm-text);
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+}
+
+.dsm-content {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* ===== DSM Top Bar ===== */
+.dsm-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    height: 36px;
+    background: linear-gradient(180deg, var(--dsm-bg-elevated), var(--dsm-bg));
+    border-bottom: 1px solid var(--dsm-border);
+    font-size: 12px;
+    color: var(--dsm-text);
+    z-index: 100;
+}
+
+.dsm-topbar-left,
+.dsm-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dsm-topbar-left {
+    min-width: 220px;
+}
+
+.dsm-topbar-right {
+    min-width: 280px;
+}
+
+.dsm-topbar-center {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+.dsm-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--dsm-text);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.dsm-brand i {
+    color: var(--dsm-blue);
+    font-size: 18px;
+}
+
+/* Desktop icon grid (left side of the workspace) */
+.dsm-desktop-grid {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    bottom: 16px;
+    width: 110px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+    z-index: 5;
+    overflow: visible;
+}
+
+.dsm-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 104px;
+    padding: 8px 4px 6px;
+    border-radius: 4px;
+    color: var(--dsm-text);
+    text-decoration: none;
+    cursor: pointer;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    transition: background-color 0.12s ease;
+    user-select: none;
+}
+
+.dsm-icon:hover,
+.dsm-icon:focus-visible {
+    background: rgba(255, 255, 255, 0.14);
+    outline: none;
+}
+
+.dsm-icon i {
+    font-size: 32px;
+    margin-bottom: 6px;
+    color: #ffffff;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.dsm-icon .dsm-icon-tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(0, 120, 212, 0.95), rgba(16, 110, 190, 0.95));
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    margin-bottom: 6px;
+}
+
+.dsm-icon .dsm-icon-tile i {
+    font-size: 26px;
+    color: #ffffff;
+    margin-bottom: 0;
+    filter: none;
+}
+
+.dsm-icon span {
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 96px;
+}
+
+.dsm-icon:active {
+    background: rgba(0, 120, 212, 0.35);
+}
+
+/* Start trigger (DSM menu button) */
+.dsm-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 4px;
+}
+
+.dsm-start-btn {
+    background: transparent;
+    border: none;
+    color: var(--dsm-text);
+    font-size: 18px;
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.dsm-start-btn:hover,
+.dsm-start-btn[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.dsm-start-btn i {
+    color: var(--dsm-text);
+}
+
+/* ===== DSM Desktop workspace ===== */
+.dsm-workspace {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background-color: var(--dsm-bg);
+    background-image:
+        radial-gradient(ellipse at 20% 15%, rgba(0, 120, 212, 0.08), transparent 45%),
+        radial-gradient(ellipse at 80% 85%, rgba(0, 120, 212, 0.06), transparent 45%),
+        linear-gradient(135deg, var(--dsm-bg), var(--dsm-bg-elevated));
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.dsm-backdrop {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.3s ease, filter 0.3s ease, background-color 0.3s ease;
+}
+
+.dsm-dimmer {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.3s ease;
+}
+
+.dsm-snap-preview {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 8px;
+    background: rgba(0, 120, 212, 0.2);
+    border: 2px dashed rgba(0, 120, 212, 0.7);
+    backdrop-filter: blur(2px);
+    z-index: 9999;
+}
+
+.dsm-drag-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+.dsm-drag-overlay > .dsm-card {
+    background: rgba(20, 20, 20, 0.94);
+    color: var(--dsm-text);
+}
+
+/* Context Menu (DSM dark style) */
+.dsm-context-menu {
+    position: fixed;
+    z-index: 99999;
+    min-width: 220px;
+    padding: 4px 0;
+    font-size: 13px;
+    border-radius: 4px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--dsm-border);
+    background: var(--dsm-panel);
+    color: var(--dsm-text);
+}
+
+.dsm-ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    color: var(--dsm-text);
+    cursor: pointer;
+    transition: background-color 0.1s ease;
+}
+
+.dsm-ctx-item:hover {
+    background: var(--dsm-blue);
+    color: #fff;
+}
+
+.dsm-ctx-item.danger:hover {
+    background: var(--dsm-red);
+    color: #fff;
+}
+
+.dsm-ctx-divider {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--dsm-border);
+}
+
+/* ===== DSM Taskbar ===== */
+.dsm-taskbar {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 6px;
+    background: var(--dsm-panel);
+    border-top: 1px solid var(--dsm-border);
+    font-size: 12px;
+    color: var(--dsm-text);
+}
+
+.dsm-taskbar-left,
+.dsm-taskbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 220px;
+}
+
+.dsm-taskbar-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: auto;
+    padding: 0 6px;
+    min-width: 0;
+}
+
+.dsm-taskbar-placeholder {
+    color: var(--dsm-text-muted);
+}
+
+.dsm-taskbar-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    color: var(--dsm-text);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.dsm-taskbar-icon:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.dsm-taskbar-icon:focus-visible {
+    outline: 2px solid var(--dsm-blue);
+    outline-offset: 2px;
+}
+
+.dsm-taskbar-icon.active {
+    background: rgba(0, 120, 212, 0.25);
+    color: var(--dsm-blue);
+}
+
+.dsm-taskbar-icon.minimized {
+    opacity: 0.55;
+}
+
+.dsm-taskbar-clock,
+.dsm-taskbar-user {
+    color: var(--dsm-text);
+    margin-right: 8px;
+    font-size: 12px;
+}
+
+.dsm-taskbar-logout {
+    margin-left: 4px;
+}
+
+/* ===== DSM Notifications ===== */
+.dsm-notif-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    background: var(--dsm-red);
+    color: #fff;
+    border-radius: 50%;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+}
+
+.dsm-notif-tray {
+    position: absolute;
+    top: 32px;
+    right: 0;
+    width: 320px;
+    max-height: 400px;
+    z-index: 10000;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    background: #ffffff;
+    color: #1f2937;
+}
+
+.dsm-notif-head {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    background: #f8fafc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.dsm-notif-tray .list-group-item {
+    background: #ffffff;
+    color: #1f2937;
+}
+
+.dsm-notif-tray .list-group-item:hover {
+    background: #f1f5f9;
+}
+
+/* ===== DSM Toast ===== */
+.dsm-toast-container {
+    position: fixed;
+    bottom: 52px;
+    right: 16px;
+    z-index: 10050;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 360px;
+}
+
+.dsm-toast {
+    padding: 10px 14px;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    font-size: 13px;
+    color: var(--dsm-text);
+    background: var(--dsm-panel);
+    border-left: 4px solid var(--dsm-blue);
+    animation: dsmToastIn 0.18s ease-out;
+}
+
+.dsm-toast.dsm-toast-success { border-left-color: var(--dsm-green); }
+.dsm-toast.dsm-toast-warning { border-left-color: var(--dsm-amber); }
+.dsm-toast.dsm-toast-danger { border-left-color: var(--dsm-red); }
+.dsm-toast.dsm-toast-info { border-left-color: var(--dsm-blue); }
+
+.dsm-toast-title {
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.dsm-toast-message {
+    font-size: 12px;
+    color: var(--dsm-text-muted);
+}
+
+@keyframes dsmToastIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== DSM User Info ===== */
+.dsm-user-info {
+    color: var(--dsm-text);
+    font-size: 12px;
+}
+
+.dsm-user-info i {
+    color: var(--dsm-blue);
+}
+
+.dsm-icon-btn {
+    position: relative;
+    background: transparent;
+    border: none;
+    color: var(--dsm-text);
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.dsm-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--dsm-blue);
+}
+
+.dsm-logout-btn:hover {
+    color: var(--dsm-red);
+}
+
+/* ===== DSM Start Menu ===== */
+.dsm-start-menu {
+    position: fixed;
+    left: 8px;
+    bottom: 44px;
+    z-index: 10000;
+    width: 560px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 60px);
+    background: var(--dsm-bg);
+    border: 1px solid var(--dsm-border);
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+    color: var(--dsm-text);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.dsm-start-head {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--dsm-border);
+    background: var(--dsm-bg-elevated);
+}
+
+.dsm-start-search {
+    flex: 1;
+    background: var(--dsm-panel);
+    border: 1px solid var(--dsm-border);
+    color: var(--dsm-text);
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 13px;
+    outline: none;
+}
+
+.dsm-start-search:focus {
+    border-color: var(--dsm-blue);
+}
+
+.dsm-start-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.dsm-start-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.dsm-start-section-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--dsm-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 0 8px;
+}
+
+.dsm-start-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: transparent;
+    border: none;
+    color: var(--dsm-text);
+    cursor: pointer;
+    text-align: left;
+    font-size: 13px;
+    transition: background-color 0.1s ease;
+}
+
+.dsm-start-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--dsm-blue);
+}
+
+.dsm-start-item i {
+    width: 20px;
+    text-align: center;
+    color: var(--dsm-blue);
+}
+
+.dsm-start-item.danger i {
+    color: var(--dsm-red);
+}
+
+.dsm-start-item.danger:hover {
+    background: rgba(209, 52, 56, 0.15);
+    color: var(--dsm-red);
+}
+
+/* Folder window contents (a group from the menu tree) */
+.dsm-folder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.dsm-folder-list .dsm-start-item {
+    color: #1f2937;
+    padding: 9px 10px;
+    border-radius: 4px;
+}
+
+.dsm-folder-list .dsm-start-item:hover {
+    background: #e6f2fb;
+    color: var(--dsm-blue);
+}
+
+.dsm-folder-list .dsm-start-item i {
+    color: var(--dsm-blue);
+}
+
+.dsm-folder-list .dsm-start-badge {
+    background: #e6f2fb;
+    color: var(--dsm-blue);
+}
+
+/* ===========================================================================
+   DSM Window Chrome overrides (WindowCore renders .wd-window)
+   =========================================================================== */
+.wd-window {
+    border: 1px solid var(--dsm-border) !important;
+    border-radius: 8px !important;
+    background: var(--dsm-panel) !important;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+    overflow: hidden;
+}
+
+.wd-window-header {
+    background: var(--dsm-bg-elevated) !important;
+    border-bottom: 1px solid var(--dsm-border) !important;
+    color: var(--dsm-text) !important;
+    cursor: move;
+    height: 34px;
+    padding: 0 10px !important;
+    display: flex;
+    align-items: center;
+}
+
+.wd-window-header i {
+    color: var(--dsm-blue) !important;
+}
+
+.wd-window-title {
+    color: var(--dsm-text) !important;
+    font-weight: 600 !important;
+}
+
+.wd-window-header .btn-link {
+    color: var(--dsm-text-muted) !important;
+}
+
+.wd-window-header .btn-link:hover {
+    color: var(--dsm-text) !important;
+}
+
+.wd-window-header .btn-close {
+    filter: invert(0.7);
+}
+
+.wd-window-body {
+    background: #f5f5f5 !important;
+    color: #1e1e1e !important;
+}
+
+.wd-window-body .text-dark {
+    color: #1e1e1e !important;
+}
+
+.wd-window-body .text-muted,
+.wd-window-body .text-secondary {
+    color: #6b7280 !important;
+}
+
+/* ===========================================================================
+   DSM Taskbar item overrides (WindowCore renders .wd-taskbar-item)
+   =========================================================================== */
+.wd-taskbar-item {
+    color: var(--dsm-text) !important;
+    border-radius: 4px;
+    margin: 0 2px;
+    height: 30px;
+    align-self: center;
+    font-size: 12px;
+}
+
+.wd-taskbar-item:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: var(--dsm-text) !important;
+}
+
+.wd-taskbar-item.active {
+    background: rgba(0, 120, 212, 0.25) !important;
+    color: var(--dsm-blue) !important;
+}
+
+.wd-taskbar-item.active::after {
+    background: var(--dsm-blue) !important;
+}
+
+.wd-taskbar-item.minimized {
+    opacity: 0.55;
+    background: transparent !important;
+}
+
+/* Legacy start menu window (core.js openMenuWindow) when present */
+.wd-menu-window {
+    background: var(--dsm-panel) !important;
+    color: var(--dsm-text) !important;
+    border: 1px solid var(--dsm-border) !important;
+}
+
+.wd-menu-window .card-header {
+    background: var(--dsm-bg-elevated) !important;
+    color: var(--dsm-text) !important;
+}
+
+.wd-menu-window .card-body {
+    background: var(--dsm-panel) !important;
+    color: var(--dsm-text) !important;
+}
+
+.wd-menu-window .menu-parent-toggle,
+.wd-menu-window .menu-leaf-btn {
+    color: var(--dsm-text) !important;
+}
+
+.wd-menu-window .menu-parent-toggle:hover,
+.wd-menu-window .menu-leaf-btn:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+}

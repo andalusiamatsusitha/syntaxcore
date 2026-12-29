@@ -68,8 +68,13 @@ class WindowCore {
             return;
         }
 
-        // Render struktur layout dinamis: Header, Workspace, dan Footer
-        this.renderShell();
+        // Render struktur layout dinamis: Header, Workspace, dan Footer.
+        // If the page already ships its own shell (e.g. the DSM Synology
+        // dashboard view), keep it and just bind to the existing markup.
+        const hasPrebuiltShell = !!this.container.querySelector('#wd-workspace');
+        if (!hasPrebuiltShell) {
+            this.renderShell();
+        }
         this.attachEventListeners();
     }
 
