@@ -106,9 +106,6 @@
             </div>
             <div class="dsm-taskbar-right">
                 <span class="dsm-taskbar-version" id="wd-taskbar-version" title="Versi Program">build <?= htmlspecialchars($appVersion ?? '1.0.0') ?></span>
-                <button type="button" class="dsm-taskbar-icon dsm-taskbar-mode-btn" id="dsm-footer-mode-btn" title="Ganti Tata Letak Taskbar (DSM / Windows)" aria-label="Ganti Mode Taskbar">
-                    <i class="fa-solid fa-table-columns"></i>
-                </button>
                 <button type="button" class="dsm-taskbar-icon" id="wd-btn-wallpaper-footer" title="Ubah Background Desktop"><i class="fa-regular fa-image"></i></button>
                 <span class="dsm-taskbar-clock" id="wd-taskbar-clock">12:00 PM</span>
                 <span class="dsm-taskbar-user" id="wd-taskbar-user"><?= htmlspecialchars($user?->name ?? 'Administrator') ?></span>
@@ -118,6 +115,54 @@
                 <button type="button" class="dsm-show-desktop-btn" id="wd-show-desktop-btn" title="Tampilkan Desktop (Minimize/Restore Semua)" aria-label="Tampilkan Desktop"></button>
             </div>
         </footer>
+
+        <!-- Footer / Taskbar Context Menu (Klik Kanan di Footer) -->
+        <div id="wd-footer-context-menu" class="dsm-context-menu d-none" role="menu" aria-label="Konfigurasi Taskbar">
+            <div class="dsm-ctx-label">Gaya Taskbar</div>
+            <div class="dsm-ctx-item" data-footer-action="set-style" data-style="dsm" role="menuitemradio">
+                <i class="fa-solid fa-check dsm-ctx-check"></i>
+                <i class="fa-solid fa-bars text-info" style="width:16px"></i>
+                <span>Mode DSM (Synology)</span>
+            </div>
+            <div class="dsm-ctx-item" data-footer-action="set-style" data-style="windows" role="menuitemradio">
+                <i class="fa-solid fa-check dsm-ctx-check"></i>
+                <i class="fa-brands fa-microsoft text-primary" style="width:16px"></i>
+                <span>Mode Windows 11</span>
+            </div>
+            <div class="dsm-ctx-divider"></div>
+            <div class="dsm-ctx-label">Tampilan Tray</div>
+            <div class="dsm-ctx-item" data-footer-action="toggle-pref" data-pref="showVersion" role="menuitemcheckbox">
+                <i class="fa-solid fa-check dsm-ctx-check"></i>
+                <i class="fa-solid fa-code-branch text-secondary" style="width:16px"></i>
+                <span>Tampilkan Versi (build)</span>
+            </div>
+            <div class="dsm-ctx-item" data-footer-action="toggle-pref" data-pref="showClock" role="menuitemcheckbox">
+                <i class="fa-solid fa-check dsm-ctx-check"></i>
+                <i class="fa-regular fa-clock text-secondary" style="width:16px"></i>
+                <span>Tampilkan Jam</span>
+            </div>
+            <div class="dsm-ctx-item" data-footer-action="toggle-pref" data-pref="showUser" role="menuitemcheckbox">
+                <i class="fa-solid fa-check dsm-ctx-check"></i>
+                <i class="fa-regular fa-user text-secondary" style="width:16px"></i>
+                <span>Tampilkan Nama User</span>
+            </div>
+            <div class="dsm-ctx-divider"></div>
+            <div class="dsm-ctx-item" data-footer-action="show-desktop" role="menuitem">
+                <i class="fa-solid fa-check dsm-ctx-check"></i>
+                <i class="fa-regular fa-window-minimize text-warning" style="width:16px"></i>
+                <span>Tampilkan Desktop</span>
+            </div>
+            <div class="dsm-ctx-item" data-footer-action="open-wallpaper" role="menuitem">
+                <i class="fa-solid fa-check dsm-ctx-check"></i>
+                <i class="fa-regular fa-image text-primary" style="width:16px"></i>
+                <span>Ganti Background Desktop...</span>
+            </div>
+            <div class="dsm-ctx-item" data-footer-action="refresh" role="menuitem">
+                <i class="fa-solid fa-check dsm-ctx-check"></i>
+                <i class="fa-solid fa-arrows-rotate text-secondary" style="width:16px"></i>
+                <span>Segarkan Desktop</span>
+            </div>
+        </div>
     </div>
 
     <!-- DSM Main Menu (Start Menu) -->

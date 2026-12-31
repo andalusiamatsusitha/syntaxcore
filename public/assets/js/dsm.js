@@ -27,10 +27,11 @@
         startPinned: document.getElementById('dsm-start-pinned'),
         startApps: document.getElementById('dsm-start-apps'),
         desktopGrid: document.getElementById('dsm-desktop-icons'),
+        taskbar: document.getElementById('wd-taskbar'),
         taskbarCenter: document.getElementById('wd-active-content'),
         taskbarClock: document.getElementById('wd-taskbar-clock'),
         logoutFooter: document.getElementById('wd-header-logout-footer'),
-        footerModeBtn: document.getElementById('dsm-footer-mode-btn'),
+        footerCtxMenu: document.getElementById('wd-footer-context-menu'),
         showDesktopBtn: document.getElementById('wd-show-desktop-btn')
     };
 
@@ -355,7 +356,7 @@
                 if (window.adminApp && typeof window.adminApp.toggleFooterStyle === 'function') {
                     var nextStyle = window.adminApp.toggleFooterStyle();
                     if (typeof window.adminApp.showToast === 'function') {
-                        window.adminApp.showToast('Tata Letak Taskbar', 'Mode footer diubah ke ' + (nextStyle === 'windows' ? 'Windows' : 'DSM') + '.', 'info');
+                        window.adminApp.showToast('Tata Letak Taskbar', 'Mode footer diubah ke ' + (nextStyle === 'windows' ? 'Windows 11' : 'DSM') + '.', 'info');
                     }
                 }
                 return;
@@ -428,21 +429,95 @@
         });
     }
 
-    if (el.footerModeBtn) {
-        el.footerModeBtn.addEventListener('click', function () {
-            if (window.adminApp && typeof window.adminApp.toggleFooterStyle === 'function') {
-                var nextStyle = window.adminApp.toggleFooterStyle();
-                if (typeof window.adminApp.showToast === 'function') {
-                    window.adminApp.showToast('Tata Letak Taskbar', 'Mode footer diubah ke ' + (nextStyle === 'windows' ? 'Windows' : 'DSM') + '.', 'info');
-                }
-            }
-        });
-    }
-
     if (el.showDesktopBtn) {
         el.showDesktopBtn.addEventListener('click', function () {
             if (window.adminApp && typeof window.adminApp.toggleShowDesktop === 'function') {
                 window.adminApp.toggleShowDesktop();
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Footer Context Menu (Klik Kanan di Footer / Taskbar)                 */
+    /* ------------------------------------------------------------------ */
+
+    function syncFooterContextMenuState() {
+        if (!el.footerCtxMenu) return;
+        var currentStyle = (el.taskbar && el.taskbar.getAttribute('data-footer-style')) || 'dsm';
+        var prefs = (window.adminApp && window.adminApp._footerPrefs)
+            ? window.adminApp._footerPrefs
+            : { showVersion: true, showClock: true, showUser: true };
+
+        el.footerCtxMenu.querySelectorAll('[data-footer-action="set-style"]').forEach(function (item) {
+            item.classList.toggle('is-checked', item.getAttribute('data-style') === currentStyle);
+        });
+        el.footerCtxMenu.querySelectorAll('[data-footer-action="toggle-pref"]').forEach(function (item) {
+            var key = item.getAttribute('data-pref');
+            item.classList.toggle('is-checked', prefs[key] !== false);
+        });
+    }
+
+    function closeFooterContextMenu() {
+        if (el.footerCtxMenu) {
+            el.footerCtxMenu.classList.add('d-none');
+        }
+    }
+
+    if (el.taskbar && el.footerCtxMenu) {
+        el.taskbar.addEventListener('contextmenu', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            var desktopCtx = document.getElementById('wd-desktop-context-menu');
+            if (desktopCtx) desktopCtx.classList.add('d-none');
+
+            syncFooterContextMenuState();
+            el.footerCtxMenu.classList.remove('d-none');
+
+            var menuW = el.footerCtxMenu.offsetWidth || 230;
+            var menuH = el.footerCtxMenu.offsetHeight || 260;
+            var left = Math.min(e.clientX, window.innerWidth - menuW - 8);
+            var top = Math.max(8, e.clientY - menuH - 6);
+
+            el.footerCtxMenu.style.left = Math.max(8, left) + 'px';
+            el.footerCtxMenu.style.top = top + 'px';
+        });
+
+        el.footerCtxMenu.addEventListener('click', function (e) {
+            var item = e.target.closest('.dsm-ctx-item');
+            if (!item) return;
+
+            var action = item.getAttribute('data-footer-action');
+            closeFooterContextMenu();
+
+            if (!window.adminApp) return;
+
+            if (action === 'set-style') {
+                var style = item.getAttribute('data-style');
+                window.adminApp.setFooterStyle(style, true);
+                if (typeof window.adminApp.showToast === 'function') {
+                    window.adminApp.showToast('Konfigurasi Taskbar', 'Gaya taskbar diubah ke ' + (style === 'windows' ? 'Windows 11' : 'DSM') + '.', 'info');
+                }
+            } else if (action === 'toggle-pref') {
+                var prefKey = item.getAttribute('data-pref');
+                window.adminApp.toggleFooterPreference(prefKey);
+            } else if (action === 'show-desktop') {
+                window.adminApp.toggleShowDesktop();
+            } else if (action === 'open-wallpaper') {
+                window.adminApp.openWallpaperWindow();
+            } else if (action === 'refresh') {
+                window.location.reload();
+            }
+        });
+
+        document.addEventListener('click', function (e) {
+            if (el.footerCtxMenu && !el.footerCtxMenu.classList.contains('d-none') && !el.footerCtxMenu.contains(e.target)) {
+                closeFooterContextMenu();
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeFooterContextMenu();
             }
         });
     }
