@@ -282,6 +282,69 @@ class WindowCore {
             // Abaikan error localStorage
         }
         this.setFooterStyle(style, false);
+        this.initFooterPreferences();
+    }
+
+    /**
+     * Inisialisasi preferensi visibilitas item tray footer (versi, jam, nama user).
+     */
+    initFooterPreferences() {
+        this._footerPrefs = {
+            showVersion: true,
+            showClock: true,
+            showUser: true
+        };
+        try {
+            const saved = localStorage.getItem('syntaxcore_footer_prefs');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && typeof parsed === 'object') {
+                    this._footerPrefs = Object.assign(this._footerPrefs, parsed);
+                }
+            }
+        } catch (e) {
+            // Abaikan error localStorage
+        }
+        this.applyFooterPreferences(false);
+    }
+
+    /**
+     * Terapkan preferensi visibilitas tray footer ke DOM.
+     *
+     * @param {boolean} [persist=true]
+     */
+    applyFooterPreferences(persist = true) {
+        const prefs = this._footerPrefs || { showVersion: true, showClock: true, showUser: true };
+        const versionEl = document.getElementById('wd-taskbar-version');
+        const clockEl = document.getElementById('wd-taskbar-clock');
+        const userEl = document.getElementById('wd-taskbar-user');
+
+        if (versionEl) versionEl.classList.toggle('d-none', prefs.showVersion === false);
+        if (clockEl) clockEl.classList.toggle('d-none', prefs.showClock === false);
+        if (userEl) userEl.classList.toggle('d-none', prefs.showUser === false);
+
+        if (persist) {
+            try {
+                localStorage.setItem('syntaxcore_footer_prefs', JSON.stringify(prefs));
+            } catch (e) {
+                // Abaikan error localStorage
+            }
+        }
+    }
+
+    /**
+     * Toggle salah satu preferensi tampilan tray footer.
+     *
+     * @param {'showVersion'|'showClock'|'showUser'} key
+     * @returns {boolean} Nilai baru
+     */
+    toggleFooterPreference(key) {
+        if (!this._footerPrefs) {
+            this._footerPrefs = { showVersion: true, showClock: true, showUser: true };
+        }
+        this._footerPrefs[key] = !(this._footerPrefs[key] !== false);
+        this.applyFooterPreferences(true);
+        return this._footerPrefs[key];
     }
 
     /**
@@ -309,18 +372,10 @@ class WindowCore {
                 : 'fa-solid fa-bars';
         }
 
-        // Perbarui label mode di Start Menu dan tooltip tombol mode
+        // Perbarui label mode di Start Menu
         const modeLabel = document.getElementById('dsm-start-footer-mode-label');
         if (modeLabel) {
-            modeLabel.textContent = normalized === 'windows' ? 'Windows' : 'DSM';
-        }
-
-        const modeBtn = document.getElementById('dsm-footer-mode-btn');
-        if (modeBtn) {
-            modeBtn.title = normalized === 'windows'
-                ? 'Mode Taskbar: Windows (Klik untuk ubah ke DSM)'
-                : 'Mode Taskbar: DSM (Klik untuk ubah ke Windows)';
-            modeBtn.classList.toggle('active', normalized === 'windows');
+            modeLabel.textContent = normalized === 'windows' ? 'Windows 11' : 'DSM';
         }
 
         if (persist) {
