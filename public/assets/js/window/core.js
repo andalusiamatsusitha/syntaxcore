@@ -732,6 +732,11 @@ class WindowCore {
             return;
         }
 
+        if (action === 'toggle_footer_style') {
+            this.toggleFooterStyle();
+            return;
+        }
+
         // 4. Deteksi Mode: New Tab, Href, Custom Event, atau Window di Workspace
 
         // A. MODE BUKA TAB BROWSER BARU
