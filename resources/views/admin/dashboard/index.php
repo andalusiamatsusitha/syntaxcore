@@ -94,8 +94,8 @@
             <div id="wd-toast-container" class="dsm-toast-container"></div>
         </main>
 
-        <!-- DSM Taskbar -->
-        <footer class="dsm-taskbar">
+        <!-- DSM / Windows Taskbar -->
+        <footer class="dsm-taskbar" id="wd-taskbar" data-footer-style="<?= htmlspecialchars($footerStyle ?? 'dsm') ?>">
             <div class="dsm-taskbar-left">
                 <button type="button" class="dsm-taskbar-icon" id="dsm-start-tray" aria-label="Start Menu" title="Menu Utama">
                     <i class="fa-solid fa-bars"></i>
@@ -105,12 +105,17 @@
                 <div class="dsm-taskbar-placeholder small text-muted">Tidak ada aplikasi berjalan</div>
             </div>
             <div class="dsm-taskbar-right">
+                <span class="dsm-taskbar-version" id="wd-taskbar-version" title="Versi Program">build <?= htmlspecialchars($appVersion ?? '1.0.0') ?></span>
+                <button type="button" class="dsm-taskbar-icon dsm-taskbar-mode-btn" id="dsm-footer-mode-btn" title="Ganti Tata Letak Taskbar (DSM / Windows)" aria-label="Ganti Mode Taskbar">
+                    <i class="fa-solid fa-table-columns"></i>
+                </button>
                 <button type="button" class="dsm-taskbar-icon" id="wd-btn-wallpaper-footer" title="Ubah Background Desktop"><i class="fa-regular fa-image"></i></button>
                 <span class="dsm-taskbar-clock" id="wd-taskbar-clock">12:00 PM</span>
                 <span class="dsm-taskbar-user" id="wd-taskbar-user"><?= htmlspecialchars($user?->name ?? 'Administrator') ?></span>
                 <button type="button" class="dsm-taskbar-icon dsm-taskbar-logout" id="wd-header-logout-footer" aria-label="Logout" title="Logout">
                     <i class="fa-solid fa-right-from-bracket"></i>
                 </button>
+                <button type="button" class="dsm-show-desktop-btn" id="wd-show-desktop-btn" title="Tampilkan Desktop (Minimize/Restore Semua)" aria-label="Tampilkan Desktop"></button>
             </div>
         </footer>
     </div>
@@ -137,6 +142,9 @@
                 <button type="button" class="dsm-start-item" data-action="open_wallpaper">
                     <i class="fa-regular fa-image"></i><span>Latar Belakang</span>
                 </button>
+                <button type="button" class="dsm-start-item" data-action="toggle_footer_style">
+                    <i class="fa-solid fa-table-columns"></i><span>Taskbar: <strong id="dsm-start-footer-mode-label"><?= ($footerStyle ?? 'dsm') === 'windows' ? 'Windows' : 'DSM' ?></strong></span>
+                </button>
                 <button type="button" class="dsm-start-item danger" data-action="logout">
                     <i class="fa-solid fa-right-from-bracket"></i><span>Keluar</span>
                 </button>
@@ -158,10 +166,15 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             window.adminApp = new Core("init", {
+                appVersion: "<?= htmlspecialchars($appVersion ?? '1.0.0') ?>",
                 userName: "<?= htmlspecialchars($user?->name ?? 'Administrator') ?>",
                 userEmail: "<?= htmlspecialchars($user?->email ?? '') ?>",
                 userRole: "<?= htmlspecialchars($roleName ?? 'Administrator') ?>",
                 roleSlug: "<?= htmlspecialchars($roleSlug ?? 'admin') ?>",
+                footer: {
+                    active: true,
+                    style: "<?= htmlspecialchars($footerStyle ?? 'dsm') ?>"
+                },
                 menus: <?= json_encode($menus ?? []) ?>
             });
         });

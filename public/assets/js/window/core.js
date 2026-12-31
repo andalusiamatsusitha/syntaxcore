@@ -17,6 +17,7 @@ class WindowCore {
         this.options = Object.assign({
             containerId: 'wd-content',
             title: 'SyntaxCore Dynamic Window',
+            appVersion: '1.0.0',
             header: true,
             userName: 'Administrator',
             userRole: 'Administrator',
@@ -24,6 +25,7 @@ class WindowCore {
             menus: [],
             footer: {
                 active: true,
+                style: 'dsm',
                 icons: {
                     ypadding: '10px',
                     xpadding: '12px',
@@ -182,7 +184,7 @@ class WindowCore {
                 </main>
 
                 ${(this.options.footer.active) ? `
-                <footer class="bg-primary-subtle border-top">
+                <footer class="bg-primary-subtle border-top" id="wd-taskbar" data-footer-style="${this.options.footer.style || 'dsm'}">
                     <div class="d-flex align-items-stretch justify-content-between h-100">
                         <div class="d-flex align-items-stretch gap-1 h-100">
                             <div id="wp-menu" class="wp-menu" style="padding: ${this.options.footer.icons.ypadding ?? '0px'} ${this.options.footer.icons.xpadding ?? '0px'};">
@@ -192,8 +194,9 @@ class WindowCore {
                             <div class="d-flex align-items-stretch gap-1 h-100" id="wd-active-content">
                             </div>
                         </div>
-                        <!-- Tombol Pintas Pengaturan Wallpaper di Footer -->
-                        <div class="d-flex align-items-center pe-2">
+                        <!-- Versi Program & Tombol Pintas Pengaturan Wallpaper di Footer -->
+                        <div class="d-flex align-items-center gap-2 pe-2">
+                            <span class="small text-secondary font-monospace" id="wd-taskbar-version">build ${this.options.appVersion || '1.0.0'}</span>
                             <button type="button" class="btn btn-sm btn-link text-secondary text-decoration-none p-1" id="wd-btn-wallpaper-footer" title="Ubah Background Desktop" style="font-size: 13px;">
                                 <i class="fa-regular fa-image"></i>
                             </button>
@@ -233,6 +236,9 @@ class WindowCore {
             btnWpFooter.addEventListener('click', () => this.openWallpaperWindow());
         }
 
+        // Inisialisasi konfigurasi gaya footer (DSM / Windows)
+        this.initFooterStyle();
+
         // Pasang event tombol teks logout
         const btnLogout = document.getElementById('wd-header-logout');
         if (btnLogout) {
@@ -260,6 +266,106 @@ class WindowCore {
                 });
             });
         });
+    }
+
+    /**
+     * Inisialisasi gaya footer (DSM atau Windows) dari localStorage atau opsi konfigurasi.
+     */
+    initFooterStyle() {
+        let style = (this.options.footer && this.options.footer.style) ? this.options.footer.style : 'dsm';
+        try {
+            const saved = localStorage.getItem('syntaxcore_footer_style');
+            if (saved === 'dsm' || saved === 'windows') {
+                style = saved;
+            }
+        } catch (e) {
+            // Abaikan error localStorage
+        }
+        this.setFooterStyle(style, false);
+    }
+
+    /**
+     * Mengubah tata letak & gaya footer taskbar ('dsm' atau 'windows').
+     *
+     * @param {'dsm'|'windows'} style
+     * @param {boolean} [persist=true]
+     */
+    setFooterStyle(style, persist = true) {
+        const normalized = (style === 'windows') ? 'windows' : 'dsm';
+        const taskbar = document.getElementById('wd-taskbar') || document.querySelector('.dsm-taskbar');
+        if (taskbar) {
+            taskbar.setAttribute('data-footer-style', normalized);
+        }
+
+        if (this.options.footer) {
+            this.options.footer.style = normalized;
+        }
+
+        // Perbarui ikon tombol Start di taskbar
+        const startTrayIcon = document.querySelector('#dsm-start-tray i');
+        if (startTrayIcon) {
+            startTrayIcon.className = normalized === 'windows'
+                ? 'fa-brands fa-microsoft'
+                : 'fa-solid fa-bars';
+        }
+
+        // Perbarui label mode di Start Menu dan tooltip tombol mode
+        const modeLabel = document.getElementById('dsm-start-footer-mode-label');
+        if (modeLabel) {
+            modeLabel.textContent = normalized === 'windows' ? 'Windows' : 'DSM';
+        }
+
+        const modeBtn = document.getElementById('dsm-footer-mode-btn');
+        if (modeBtn) {
+            modeBtn.title = normalized === 'windows'
+                ? 'Mode Taskbar: Windows (Klik untuk ubah ke DSM)'
+                : 'Mode Taskbar: DSM (Klik untuk ubah ke Windows)';
+            modeBtn.classList.toggle('active', normalized === 'windows');
+        }
+
+        if (persist) {
+            try {
+                localStorage.setItem('syntaxcore_footer_style', normalized);
+            } catch (e) {
+                // Abaikan error localStorage
+            }
+        }
+
+        document.dispatchEvent(new CustomEvent('syntaxcore:footer-style-changed', {
+            detail: { style: normalized, app: this }
+        }));
+    }
+
+    /**
+     * Toggle cepat antara tata letak footer 'dsm' dan 'windows'.
+     */
+    toggleFooterStyle() {
+        const taskbar = document.getElementById('wd-taskbar') || document.querySelector('.dsm-taskbar');
+        const current = taskbar ? taskbar.getAttribute('data-footer-style') : (this.options.footer?.style || 'dsm');
+        const next = current === 'windows' ? 'dsm' : 'windows';
+        this.setFooterStyle(next, true);
+        return next;
+    }
+
+    /**
+     * Minimize semua window yang terbuka, atau restore kembali jika semua sudah minimized (Windows Show Desktop).
+     */
+    toggleShowDesktop() {
+        const openWindows = this.state.windows.filter(w => w.element && w.element.isConnected);
+        if (openWindows.length === 0) return;
+
+        const anyVisible = openWindows.some(w => w.element.dataset.isMinimized !== 'true');
+        if (anyVisible) {
+            openWindows.forEach(w => {
+                if (w.element.dataset.isMinimized !== 'true') {
+                    this.minimizeWindow(w.id);
+                }
+            });
+        } else {
+            openWindows.forEach(w => {
+                this.restoreAndFocusWindow(w.id);
+            });
+        }
     }
 
     /**

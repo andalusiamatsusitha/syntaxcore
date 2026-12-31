@@ -29,7 +29,9 @@
         desktopGrid: document.getElementById('dsm-desktop-icons'),
         taskbarCenter: document.getElementById('wd-active-content'),
         taskbarClock: document.getElementById('wd-taskbar-clock'),
-        logoutFooter: document.getElementById('wd-header-logout-footer')
+        logoutFooter: document.getElementById('wd-header-logout-footer'),
+        footerModeBtn: document.getElementById('dsm-footer-mode-btn'),
+        showDesktopBtn: document.getElementById('wd-show-desktop-btn')
     };
 
     var isStartOpen = false;
@@ -349,6 +351,15 @@
                 }
                 return;
             }
+            if (action === 'toggle_footer_style') {
+                if (window.adminApp && typeof window.adminApp.toggleFooterStyle === 'function') {
+                    var nextStyle = window.adminApp.toggleFooterStyle();
+                    if (typeof window.adminApp.showToast === 'function') {
+                        window.adminApp.showToast('Tata Letak Taskbar', 'Mode footer diubah ke ' + (nextStyle === 'windows' ? 'Windows' : 'DSM') + '.', 'info');
+                    }
+                }
+                return;
+            }
             launch({ action: action, route: route, title: title });
         });
     }
@@ -413,6 +424,25 @@
             e.preventDefault();
             if (window.adminApp) {
                 window.adminApp.handleLogout();
+            }
+        });
+    }
+
+    if (el.footerModeBtn) {
+        el.footerModeBtn.addEventListener('click', function () {
+            if (window.adminApp && typeof window.adminApp.toggleFooterStyle === 'function') {
+                var nextStyle = window.adminApp.toggleFooterStyle();
+                if (typeof window.adminApp.showToast === 'function') {
+                    window.adminApp.showToast('Tata Letak Taskbar', 'Mode footer diubah ke ' + (nextStyle === 'windows' ? 'Windows' : 'DSM') + '.', 'info');
+                }
+            }
+        });
+    }
+
+    if (el.showDesktopBtn) {
+        el.showDesktopBtn.addEventListener('click', function () {
+            if (window.adminApp && typeof window.adminApp.toggleShowDesktop === 'function') {
+                window.adminApp.toggleShowDesktop();
             }
         });
     }

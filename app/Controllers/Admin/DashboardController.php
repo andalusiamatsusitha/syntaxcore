@@ -23,6 +23,12 @@ class DashboardController extends Controller
     {
         $user = $this->auth->user();
         $menus = $this->menuService->getMenusForUser($user);
+        $app = \Core\Application\Application::getInstance();
+        $appVersion = (string) ($app?->config('app.version', '1.0.0') ?? '1.0.0');
+        $footerStyle = strtolower((string) ($app?->config('app.footer_style', 'dsm') ?? 'dsm'));
+        if (!in_array($footerStyle, ['dsm', 'windows'], true)) {
+            $footerStyle = 'dsm';
+        }
 
         return $this->view([
             'user' => $user,
@@ -30,6 +36,8 @@ class DashboardController extends Controller
             'roleName' => $user?->role()?->name ?? 'Administrator',
             'roleSlug' => $user?->roleSlug() ?? 'admin',
             'appName' => 'SyntaxCore',
+            'appVersion' => $appVersion,
+            'footerStyle' => $footerStyle,
             'menus' => $menus,
         ]);
     }
