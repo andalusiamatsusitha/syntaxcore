@@ -10,13 +10,13 @@
     <!-- Font Awesome Free 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
     <!-- App CSS -->
-    <link rel="stylesheet" href="/assets/css/app.css">
+    <link rel="stylesheet" href="/assets/css/app.css?v=<?= @filemtime(__DIR__ . '/../../../../public/assets/css/app.css') ?: '1' ?>">
     <!-- Window Core CSS (drag, resize, snap, taskbar) -->
-    <link rel="stylesheet" href="/assets/css/window.css">
+    <link rel="stylesheet" href="/assets/css/window.css?v=<?= @filemtime(__DIR__ . '/../../../../public/assets/css/window.css') ?: '1' ?>">
     <!-- DSM Desktop Theme (loaded last so it overrides WindowCore chrome) -->
-    <link rel="stylesheet" href="/assets/css/dsm.css">
+    <link rel="stylesheet" href="/assets/css/dsm.css?v=<?= @filemtime(__DIR__ . '/../../../../public/assets/css/dsm.css') ?: '1' ?>">
     <!-- DSM Desktop Icons -->
-    <link rel="stylesheet" href="/assets/css/dsm-icons.css">
+    <link rel="stylesheet" href="/assets/css/dsm-icons.css?v=<?= @filemtime(__DIR__ . '/../../../../public/assets/css/dsm-icons.css') ?: '1' ?>">
     <!-- TinyMCE 8 Rich Text Editor -->
     <script src="https://cdn.tiny.cloud/1/7i4wuhyrvzfrtssnvz3vrqtu58t05qxf4u8qaybgpfiek3yz/tinymce/8/tinymce.min.js" referrerpolicy="origin" crossorigin="anonymous"></script>
 </head>
@@ -202,11 +202,11 @@
     <!-- Bootstrap JS Bundle (tabs, collapse, accordion used by window content) -->
     <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <!-- Window Core JS (drag, resize, snap, taskbar manager) -->
-    <script src="/assets/js/window/core.js"></script>
+    <script src="/assets/js/window/core.js?v=<?= @filemtime(__DIR__ . '/../../../../public/assets/js/window/core.js') ?: '1' ?>"></script>
     <!-- DSM UI (start menu, desktop icons, wallpaper picker) -->
-    <script src="/assets/js/dsm.js"></script>
+    <script src="/assets/js/dsm.js?v=<?= @filemtime(__DIR__ . '/../../../../public/assets/js/dsm.js') ?: '1' ?>"></script>
     <!-- SyntaxCore App JS -->
-    <script src="/assets/js/app.js"></script>
+    <script src="/assets/js/app.js?v=<?= @filemtime(__DIR__ . '/../../../../public/assets/js/app.js') ?: '1' ?>"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
