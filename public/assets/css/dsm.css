@@ -632,64 +632,186 @@
 /* ===========================================================================
    DSM Window Chrome overrides (WindowCore renders .wd-window)
    =========================================================================== */
+@keyframes dsmWindowOpen {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
 .wd-window {
-    border: 1px solid var(--dsm-border) !important;
-    border-radius: 8px !important;
-    background: var(--dsm-panel) !important;
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 6px !important;
+    background: #232528 !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), 0 1px 3px rgba(0, 0, 0, 0.2) !important;
     /* No overflow:hidden — the resize handles extend a few px outside the
        box and would be clipped. Round the header/body corners instead. */
     display: flex;
     flex-direction: column;
+    animation: dsmWindowOpen 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.wd-window.wd-window-active {
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 120, 212, 0.35) !important;
+}
+
+.wd-window.wd-window-autosizing {
+    transition: width 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+        height 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+        top 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+        left 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wd-window[data-is-maximized="true"],
+.wd-window[data-snap-state="left"],
+.wd-window[data-snap-state="right"] {
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+}
+
+.wd-window[data-is-maximized="true"] .wd-window-header,
+.wd-window[data-is-maximized="true"] .wd-window-body,
+.wd-window[data-snap-state="left"] .wd-window-header,
+.wd-window[data-snap-state="left"] .wd-window-body,
+.wd-window[data-snap-state="right"] .wd-window-header,
+.wd-window[data-snap-state="right"] .wd-window-body {
+    border-radius: 0 !important;
 }
 
 .wd-window-header {
-    background: var(--dsm-bg-elevated) !important;
-    border-bottom: 1px solid var(--dsm-border) !important;
-    border-top-left-radius: 8px !important;
-    border-top-right-radius: 8px !important;
-    color: var(--dsm-text) !important;
+    background: #222426 !important;
+    border-bottom: 1px solid #35383c !important;
+    border-top-left-radius: 6px !important;
+    border-top-right-radius: 6px !important;
+    color: #9aa0a6 !important;
     cursor: move;
-    flex: 0 0 34px;
-    height: 34px;
-    padding: 0 10px !important;
+    flex: 0 0 36px;
+    height: 36px;
+    padding: 0 6px 0 12px !important;
     display: flex;
     align-items: center;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.wd-window-header i {
-    color: var(--dsm-blue) !important;
+.wd-window.wd-window-active .wd-window-header {
+    background: linear-gradient(180deg, #2d3035 0%, #26292d 100%) !important;
+    border-bottom-color: #3d4147 !important;
+    color: var(--dsm-text) !important;
+}
+
+.wd-window-app-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #8b949e;
+    font-size: 11px;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.wd-window.wd-window-active .wd-window-app-icon {
+    background: rgba(0, 120, 212, 0.2);
+    color: #4da6ff;
 }
 
 .wd-window-title {
-    color: var(--dsm-text) !important;
+    color: inherit !important;
+    font-size: 13px;
     font-weight: 600 !important;
+    letter-spacing: -0.01em;
 }
 
-.wd-window-header .btn-link {
-    color: var(--dsm-text-muted) !important;
+.wd-window-title-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: rgba(0, 120, 212, 0.22);
+    color: #6cb8ff;
+    flex-shrink: 0;
 }
 
-.wd-window-header .btn-link:hover {
-    color: var(--dsm-text) !important;
+.wd-window-controls {
+    gap: 2px;
 }
 
-.wd-window-header .btn-close {
-    filter: invert(0.7);
+.wd-window-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #8b949e;
+    font-size: 11px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.wd-window.wd-window-active .wd-window-btn {
+    color: #c2c8d0;
+}
+
+.wd-window-btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    color: #ffffff;
+}
+
+.wd-window-btn.wd-window-close:hover {
+    background: var(--dsm-red);
+    color: #ffffff;
+}
+
+.wd-window-btn:focus-visible {
+    outline: 1px solid var(--dsm-blue);
+    outline-offset: -1px;
 }
 
 /* The CMS/user modules set `h-100` on the body; inside the flex column
    window that equals the full window height and pushes the status footer
    below the clipped edge. Let flex size the body instead. */
 .wd-window-body {
-    background: #f5f5f5 !important;
+    background: #f7f8fa !important;
     color: #1e1e1e !important;
     flex: 1 1 auto !important;
     height: auto !important;
     min-height: 0 !important;
     overflow: auto;
-    border-bottom-left-radius: 8px !important;
-    border-bottom-right-radius: 8px !important;
+    border-bottom-left-radius: 6px !important;
+    border-bottom-right-radius: 6px !important;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.wd-window-body::-webkit-scrollbar,
+.wd-window-body *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.wd-window-body::-webkit-scrollbar-thumb,
+.wd-window-body *::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.wd-window-body::-webkit-scrollbar-thumb:hover,
+.wd-window-body *::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
 }
 
 .wd-window-body .text-dark {
