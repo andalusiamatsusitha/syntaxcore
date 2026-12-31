@@ -369,6 +369,94 @@
     margin-left: 4px;
 }
 
+.dsm-taskbar-version {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: var(--dsm-text-muted);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 3px;
+    padding: 2px 6px;
+    line-height: 1.2;
+    white-space: nowrap;
+    user-select: text;
+}
+
+.dsm-taskbar-mode-btn {
+    font-size: 14px;
+}
+
+.dsm-show-desktop-btn {
+    display: none;
+    width: 8px;
+    height: 28px;
+    margin-left: 4px;
+    padding: 0;
+    border: none;
+    border-left: 1px solid var(--dsm-border);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.dsm-show-desktop-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+/* Windows-style Footer Configuration (data-footer-style="windows") */
+.dsm-taskbar[data-footer-style="windows"] {
+    padding: 0 2px 0 6px;
+    background: #1c1e21;
+}
+
+.dsm-taskbar[data-footer-style="windows"] .dsm-taskbar-left {
+    min-width: auto;
+    margin-right: 4px;
+}
+
+.dsm-taskbar[data-footer-style="windows"] #dsm-start-tray {
+    width: 36px;
+    height: 32px;
+    color: #60cdff;
+}
+
+.dsm-taskbar[data-footer-style="windows"] #dsm-start-tray:hover {
+    background: rgba(96, 205, 255, 0.14);
+}
+
+.dsm-taskbar[data-footer-style="windows"] .dsm-taskbar-center {
+    justify-content: flex-start;
+    gap: 4px;
+}
+
+.dsm-taskbar[data-footer-style="windows"] .wd-taskbar-item {
+    min-width: 110px;
+    max-width: 190px;
+    justify-content: flex-start;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.dsm-taskbar[data-footer-style="windows"] .wd-taskbar-item.active {
+    background: rgba(255, 255, 255, 0.11) !important;
+    color: #ffffff !important;
+}
+
+.dsm-taskbar[data-footer-style="windows"] .wd-taskbar-item.active::after {
+    top: auto !important;
+    bottom: 0 !important;
+    height: 2px !important;
+    background: #60cdff !important;
+}
+
+.dsm-taskbar[data-footer-style="windows"] .dsm-taskbar-right {
+    min-width: auto;
+}
+
+.dsm-taskbar[data-footer-style="windows"] .dsm-show-desktop-btn {
+    display: inline-block;
+}
+
 /* ===== DSM Notifications ===== */
 .dsm-notif-badge {
     position: absolute;
