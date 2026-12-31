@@ -243,6 +243,23 @@ class WindowCore {
                 this.handleLogout();
             });
         }
+
+        // Jaga posisi & ukuran window tetap di dalam workspace saat viewport berubah
+        let resizeRaf = null;
+        window.addEventListener('resize', () => {
+            if (resizeRaf) cancelAnimationFrame(resizeRaf);
+            resizeRaf = requestAnimationFrame(() => {
+                this.state.windows.forEach(w => {
+                    if (w.element && w.element.dataset.isMinimized !== 'true') {
+                        if (w.element.dataset.userResized !== 'true') {
+                            this.fitWindowToContent(w.element, { immediate: true });
+                        } else {
+                            this.clampWindowToWorkspace(w.element);
+                        }
+                    }
+                });
+            });
+        });
     }
 
     /**
@@ -652,47 +669,78 @@ class WindowCore {
         const isCmsMenusModule = (item.action === 'open_cms_menus') || (item.route === '/admin/cms/menus');
         const isCmsCommentsModule = (item.action === 'open_cms_comments') || (item.route === '/admin/cms/comments');
 
-        const defaultWidth = isUsersModule ? 780 : (isRolesModule ? 840 : (isReportsModule ? 860 : (isProfileModule ? 780 : (isWallpaperModule ? 750 : (isCmsNewsModule ? 920 : (isCmsPagesModule ? 880 : (isCmsTaxonomyModule ? 820 : (isCmsMenusModule ? 820 : (isCmsCommentsModule ? 900 : 440)))))))));
-        const defaultHeight = isUsersModule ? 520 : (isRolesModule ? 560 : (isReportsModule ? 540 : (isProfileModule ? 530 : (isWallpaperModule ? 540 : (isCmsNewsModule ? 600 : (isCmsPagesModule ? 580 : (isCmsTaxonomyModule ? 550 : (isCmsMenusModule ? 540 : (isCmsCommentsModule ? 580 : 250)))))))));
+        const isDataModule = isUsersModule || isRolesModule || isReportsModule || isProfileModule ||
+            isWallpaperModule || isCmsNewsModule || isCmsPagesModule || isCmsTaxonomyModule ||
+            isCmsMenusModule || isCmsCommentsModule;
 
-        // Posisi default bertingkat (cascade offset)
-        const offset = (this.state.windows.length % 6) * 24 + 30;
+        const wsWidth = workspace.clientWidth || window.innerWidth;
+        const wsHeight = workspace.clientHeight || window.innerHeight;
+        const isSmallViewport = wsWidth < 768;
+
+        // Batas ukuran awal dinamis berbasis tipe konten & ukuran workspace
+        const preferredWidth = isCmsNewsModule ? 920
+            : (isCmsCommentsModule ? 880
+            : (isCmsPagesModule ? 860
+            : (isReportsModule ? 840
+            : (isRolesModule ? 820
+            : (isCmsTaxonomyModule || isCmsMenusModule ? 800
+            : (isUsersModule || isProfileModule ? 760
+            : (isWallpaperModule ? 740 : 400)))))));
+
+        const minWidth = isDataModule ? Math.min(480, Math.max(280, wsWidth - 32)) : 280;
+        const minHeight = isDataModule ? 240 : 140;
+        const defaultWidth = Math.min(preferredWidth, Math.max(minWidth, wsWidth - (isSmallViewport ? 24 : 180)));
+        const defaultHeight = Math.min(isDataModule ? 520 : 220, Math.max(minHeight, wsHeight - 48));
+
+        // Posisi cascade yang aman dan tidak keluar dari workspace (hindari menimpa strip ikon kiri jika muat)
+        const baseLeft = !isSmallViewport && (wsWidth - defaultWidth) > 170 ? 156 : 16;
+        const cascadeIndex = this.state.windows.length % 6;
+        const maxLeft = Math.max(12, wsWidth - defaultWidth - 16);
+        const maxTop = Math.max(12, wsHeight - defaultHeight - 16);
+        const initialLeft = Math.min(baseLeft + cascadeIndex * 24, maxLeft);
+        const initialTop = Math.min(24 + cascadeIndex * 22, maxTop);
+
         winEl.style.cssText = `
-            top: ${offset}px;
-            left: ${offset}px;
+            top: ${initialTop}px;
+            left: ${initialLeft}px;
             width: ${defaultWidth}px;
-            min-width: 380px;
+            min-width: ${minWidth}px;
             height: ${defaultHeight}px;
-            min-height: 250px;
+            min-height: ${minHeight}px;
             z-index: ${100 + this.state.windows.length};
             background: #ffffff;
-            border-radius: 8px;
+            border-radius: 6px;
         `;
-        winEl.dataset.prevTop = `${offset}px`;
-        winEl.dataset.prevLeft = `${offset}px`;
+        winEl.dataset.prevTop = `${initialTop}px`;
+        winEl.dataset.prevLeft = `${initialLeft}px`;
         winEl.dataset.prevWidth = `${defaultWidth}px`;
         winEl.dataset.prevHeight = `${defaultHeight}px`;
         winEl.dataset.isMaximized = 'false';
         winEl.dataset.snapState = 'none';
+        winEl.dataset.userResized = 'false';
+        winEl.dataset.contentKind = isDataModule ? 'data' : 'compact';
 
-        // Layout dasar unopinionated: Header minimalis dan Body container
+        // Layout DSM window chrome: Header dengan kontrol min/max/close bergaya desktop
         winEl.innerHTML = `
-            <div class="wd-window-header card-header bg-light d-flex justify-content-between align-items-center py-2 px-3 user-select-none border-bottom" style="cursor: move;">
-                <div class="d-flex align-items-center gap-2 text-truncate me-2">
-                    <i class="${item.icon || 'fa-solid fa-window-maximize'} text-primary small"></i>
-                    <span class="wd-window-title small fw-semibold text-truncate">${item.title || 'Application Window'}</span>
+            <div class="wd-window-header card-header d-flex justify-content-between align-items-center user-select-none" style="cursor: move;">
+                <div class="wd-window-title-wrap d-flex align-items-center gap-2 text-truncate me-2">
+                    <span class="wd-window-app-icon"><i class="${item.icon || 'fa-solid fa-window-maximize'}"></i></span>
+                    <span class="wd-window-title text-truncate">${item.title || 'Application Window'}</span>
+                    ${item.badge ? `<span class="wd-window-title-badge">${item.badge}</span>` : ''}
                 </div>
-                <div class="d-flex align-items-center gap-2 flex-shrink-0">
-                    <button type="button" class="btn btn-sm btn-link text-secondary p-0 wd-window-minimize" title="Minimize" style="font-size: 11px; text-decoration: none;">
+                <div class="wd-window-controls d-flex align-items-center flex-shrink-0">
+                    <button type="button" class="wd-window-btn wd-window-minimize" title="Minimize" aria-label="Minimize">
                         <i class="fa-solid fa-minus"></i>
                     </button>
-                    <button type="button" class="btn btn-sm btn-link text-secondary p-0 wd-window-maximize" title="Maximize / Restore" style="font-size: 11px; text-decoration: none;">
+                    <button type="button" class="wd-window-btn wd-window-maximize" title="Maximize / Restore" aria-label="Maximize">
                         <i class="fa-regular fa-square"></i>
                     </button>
-                    <button type="button" class="btn btn-sm btn-close wd-window-close border-0" aria-label="Close" style="font-size: 10px;"></button>
+                    <button type="button" class="wd-window-btn wd-window-close" title="Tutup" aria-label="Close">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
                 </div>
             </div>
-            <div class="wd-window-body card-body p-3 overflow-auto" style="min-height: 180px;">
+            <div class="wd-window-body card-body p-3 overflow-auto">
                 <div class="text-muted small">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="fw-bold text-dark">${item.title}</span>
@@ -732,6 +780,7 @@ class WindowCore {
         // Bawa ke depan saat diklik
         winEl.addEventListener('mousedown', () => {
             this.focusWindow(winEl);
+            winEl.dataset.userResized = 'true';
         });
 
         // Aktifkan fitur Drag & Move
@@ -776,6 +825,15 @@ class WindowCore {
             this.renderCmsComments(winEl);
         }
 
+        // Fokuskan window baru agar mendapat status aktif DSM
+        this.focusWindow(winEl);
+
+        // Sesuaikan ukuran awal & pantau perubahan isi window secara dinamis
+        this.observeWindowContent(winEl);
+        requestAnimationFrame(() => {
+            this.fitWindowToContent(winEl, { immediate: true });
+        });
+
         // Trigger custom event agar desain UI atau endpoint loader dapat di-hook oleh user
         document.dispatchEvent(new CustomEvent('syntaxcore:window-open', {
             detail: { windowElement: winEl, item, app: this }
@@ -783,6 +841,189 @@ class WindowCore {
 
         console.log(`[WindowCore] Window dibuka: "${item.title}" (#${winId})`);
         return winEl;
+    }
+
+    /**
+     * Mengukur kebutuhan ukuran ideal berdasarkan isi aktual di dalam .wd-window-body.
+     * Mendukung modul flex-column (dengan area scroll internal seperti tabel/list)
+     * maupun konten alur biasa.
+     *
+     * @param {HTMLElement} winEl
+     * @returns {{width: number, height: number}}
+     */
+    measureWindowContent(winEl) {
+        const body = winEl.querySelector('.wd-window-body');
+        const header = winEl.querySelector('.wd-window-header');
+        const workspace = document.getElementById('wd-workspace');
+        const wsW = workspace ? workspace.clientWidth : window.innerWidth;
+        const wsH = workspace ? workspace.clientHeight : window.innerHeight;
+        const headerH = header ? header.offsetHeight : 36;
+
+        const isCompact = winEl.dataset.contentKind === 'compact';
+        const minW = parseInt(winEl.style.minWidth, 10) || (isCompact ? 280 : 480);
+        const minH = parseInt(winEl.style.minHeight, 10) || (isCompact ? 140 : 240);
+        const maxW = Math.max(minW, wsW - (wsW < 768 ? 24 : 64));
+        const maxH = Math.max(minH, wsH - 36);
+
+        if (!body) {
+            return { width: minW, height: minH };
+        }
+
+        // Hitung tinggi konten aktual
+        let bodyDesiredHeight = 0;
+        const isFlexCol = body.classList.contains('d-flex') && body.classList.contains('flex-column');
+
+        if (isFlexCol) {
+            Array.from(body.children).forEach(child => {
+                if (child.classList.contains('d-none')) return;
+                const style = window.getComputedStyle(child);
+                if (style.display === 'none') return;
+
+                const isScrollRegion = child.classList.contains('overflow-auto') ||
+                    child.classList.contains('table-responsive') ||
+                    child.classList.contains('flex-grow-1');
+
+                if (isScrollRegion) {
+                    bodyDesiredHeight += Math.max(child.scrollHeight, child.offsetHeight);
+                } else {
+                    bodyDesiredHeight += child.offsetHeight;
+                }
+            });
+            const bodyStyle = window.getComputedStyle(body);
+            bodyDesiredHeight += (parseFloat(bodyStyle.paddingTop) || 0) + (parseFloat(bodyStyle.paddingBottom) || 0);
+        } else {
+            // Simpan tinggi lama sebentar untuk membaca scrollHeight alami
+            const prevBodyHeight = body.style.height;
+            body.style.height = 'auto';
+            bodyDesiredHeight = body.scrollHeight;
+            body.style.height = prevBodyHeight;
+        }
+
+        // Hitung lebar ideal berdasarkan tabel atau konten lebar jika ada
+        let desiredWidth = winEl.offsetWidth || minW;
+        const tableEl = body.querySelector('table');
+        if (tableEl) {
+            const tableNeeded = tableEl.scrollWidth + 28;
+            if (tableNeeded > desiredWidth) {
+                desiredWidth = Math.min(tableNeeded, 1060);
+            }
+        } else if (isCompact) {
+            const prevBodyWidth = body.style.width;
+            body.style.width = 'max-content';
+            const naturalW = Math.ceil(body.scrollWidth) + 8;
+            body.style.width = prevBodyWidth;
+            desiredWidth = Math.max(minW, Math.min(naturalW, 640));
+        }
+
+        const totalWidth = Math.max(minW, Math.min(desiredWidth, maxW));
+        const totalHeight = Math.max(minH, Math.min(Math.ceil(bodyDesiredHeight) + headerH + 6, maxH));
+
+        return { width: totalWidth, height: totalHeight };
+    }
+
+    /**
+     * Menyesuaikan ukuran window secara dinamis mengikuti isinya,
+     * selama belum di-resize manual oleh pengguna dan tidak dalam kondisi maximized/snapped.
+     *
+     * @param {HTMLElement} winEl
+     * @param {Object} [opts]
+     * @param {boolean} [opts.immediate=false]
+     */
+    fitWindowToContent(winEl, opts = {}) {
+        if (!winEl || !winEl.isConnected) return;
+        if (winEl.dataset.userResized === 'true') return;
+        if (winEl.dataset.isMaximized === 'true') return;
+        if (winEl.dataset.snapState && winEl.dataset.snapState !== 'none') return;
+        if (winEl.dataset.isMinimized === 'true') return;
+
+        const { width, height } = this.measureWindowContent(winEl);
+        const curW = winEl.offsetWidth;
+        const curH = winEl.offsetHeight;
+
+        const widthChanged = Math.abs(curW - width) > 4;
+        const heightChanged = Math.abs(curH - height) > 4;
+
+        if (widthChanged || heightChanged) {
+            if (!opts.immediate) {
+                winEl.classList.add('wd-window-autosizing');
+                clearTimeout(winEl._autosizeTimer);
+                winEl._autosizeTimer = setTimeout(() => {
+                    winEl.classList.remove('wd-window-autosizing');
+                }, 200);
+            }
+            winEl.style.width = `${width}px`;
+            winEl.style.height = `${height}px`;
+            winEl.dataset.prevWidth = `${width}px`;
+            winEl.dataset.prevHeight = `${height}px`;
+        }
+
+        this.clampWindowToWorkspace(winEl);
+    }
+
+    /**
+     * Memastikan window tidak melewati batas workspace.
+     *
+     * @param {HTMLElement} winEl
+     */
+    clampWindowToWorkspace(winEl) {
+        if (!winEl || winEl.dataset.isMaximized === 'true') return;
+        if (winEl.dataset.snapState && winEl.dataset.snapState !== 'none') return;
+
+        const workspace = document.getElementById('wd-workspace');
+        if (!workspace) return;
+
+        const wsW = workspace.clientWidth;
+        const wsH = workspace.clientHeight;
+        const w = winEl.offsetWidth;
+        const h = winEl.offsetHeight;
+        let left = winEl.offsetLeft;
+        let top = winEl.offsetTop;
+
+        if (left + w > wsW - 8) {
+            left = Math.max(8, wsW - w - 8);
+            winEl.style.left = `${left}px`;
+            winEl.dataset.prevLeft = `${left}px`;
+        }
+        if (top + h > wsH - 8) {
+            top = Math.max(8, wsH - h - 8);
+            winEl.style.top = `${top}px`;
+            winEl.dataset.prevTop = `${top}px`;
+        }
+    }
+
+    /**
+     * Memantau perubahan DOM di dalam .wd-window-body (data async, drawer form, alert, tab)
+     * untuk menyesuaikan ukuran window secara otomatis.
+     *
+     * @param {HTMLElement} winEl
+     */
+    observeWindowContent(winEl) {
+        const body = winEl.querySelector('.wd-window-body');
+        if (!body || typeof MutationObserver === 'undefined') return;
+
+        if (winEl._contentObserver) {
+            winEl._contentObserver.disconnect();
+        }
+
+        let debounceTimer = null;
+        const scheduleFit = () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                requestAnimationFrame(() => {
+                    this.fitWindowToContent(winEl);
+                });
+            }, 45);
+        };
+
+        const observer = new MutationObserver(scheduleFit);
+        observer.observe(body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'style']
+        });
+
+        winEl._contentObserver = observer;
     }
 
     /**
@@ -813,6 +1054,7 @@ class WindowCore {
 
             e.preventDefault();
             this.focusWindow(winEl);
+            winEl.dataset.userResized = 'true';
 
             isDragging = true;
             startX = e.clientX;
@@ -962,6 +1204,7 @@ class WindowCore {
             }
 
             this.focusWindow(winEl);
+            winEl.dataset.userResized = 'true';
 
             const startX = e.clientX;
             const startY = e.clientY;
@@ -1250,6 +1493,13 @@ class WindowCore {
         const highestZ = Math.max(100, ...this.state.windows.map(w => parseInt(w.element?.style.zIndex || 100, 10)));
         winEl.style.zIndex = highestZ + 1;
 
+        // Tandai window aktif vs tidak aktif (DSM hierarchy)
+        this.state.windows.forEach(w => {
+            if (w.element) {
+                w.element.classList.toggle('wd-window-active', w.element === winEl);
+            }
+        });
+
         // Update active indicator di taskbar footer
         this.updateTaskbarActive(winEl.id);
 
@@ -1266,6 +1516,10 @@ class WindowCore {
     closeWindow(winId) {
         const winEl = document.getElementById(winId);
         if (winEl) {
+            if (winEl._contentObserver) {
+                winEl._contentObserver.disconnect();
+                winEl._contentObserver = null;
+            }
             if (typeof window.tinymce !== 'undefined') {
                 winEl.querySelectorAll('textarea').forEach(ta => {
                     if (ta.id && window.tinymce.get(ta.id)) {
